@@ -52,7 +52,9 @@ router.get('/', auth, async (req, res) => {
     const filter = { isPractice: false };
 
     if (subject && subject !== 'All') filter.subject = subject;
-    if (status && status !== 'All') filter.status = status;
+    if (status && status !== 'All' && status !== 'completed') {
+      filter.status = status;
+    }
     if (search) {
       filter.$or = [
         { title: { $regex: search, $options: 'i' } },
@@ -68,23 +70,35 @@ router.get('/', auth, async (req, res) => {
       .select('-questions.correctIndex -questions.explanation')
       .sort(sortOption);
 
-    const userAttempts = await Attempt.find({ userId: req.user.id, status: 'completed' });
+    const userAttempts = await Attempt.find({
+      userId: req.user.id,
+      status: 'completed'
+    }).sort({ submittedAt: -1 });
     const attemptMap = {};
     userAttempts.forEach(a => { attemptMap[a.testId.toString()] = a._id.toString(); });
 
-    const formatted = tests.map(t => ({
-      _id: t._id.toString(),
-      title: t.title,
-      subject: t.subject,
-      description: t.description,
-      durationMinutes: t.durationMinutes,
-      totalMarks: t.totalMarks,
-      negativeMarks: t.negativeMarks,
-      status: t.status,
-      startTime: t.startTime,
-      questionCount: t.questions.length,
-      completedAttemptId: attemptMap[t._id.toString()] || null
-    }));
+    const formatted = tests
+      .map(t => {
+        const completedAttemptId = attemptMap[t._id.toString()] || null;
+        return {
+          _id: t._id.toString(),
+          title: t.title,
+          subject: t.subject,
+          description: t.description,
+          durationMinutes: t.durationMinutes,
+          totalMarks: t.totalMarks,
+          negativeMarks: t.negativeMarks,
+          status: completedAttemptId ? 'completed' : t.status,
+          startTime: t.startTime,
+          questionCount: t.questions.length,
+          completedAttemptId
+        };
+      })
+      .filter(test => {
+        if (!status || status === 'All') return true;
+        if (status === 'completed') return test.completedAttemptId !== null;
+        return test.status === status;
+      });
 
     return res.sendSuccess(formatted);
   } catch (err) {
