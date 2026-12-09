@@ -397,7 +397,6 @@ class _AuthScreenState extends State<AuthScreen> {
   bool _isLoading = false;
   bool _obscurePassword = true;
   String? _error;
-  String? _message;
 
   @override
   void dispose() {
@@ -413,7 +412,6 @@ class _AuthScreenState extends State<AuthScreen> {
     setState(() {
       _isLoading = true;
       _error = null;
-      _message = null;
     });
     final isRegistering = _isRegistering;
     try {
@@ -436,9 +434,25 @@ class _AuthScreenState extends State<AuthScreen> {
         if (mounted) {
           setState(() {
             _isRegistering = false;
+            _isLoading = false;
             _passwordController.clear();
-            _message = 'Account created successfully. Please sign in.';
           });
+          await showDialog<void>(
+            context: context,
+            barrierDismissible: false,
+            builder: (dialogContext) => AlertDialog(
+              title: const Text('Account created'),
+              content: const Text(
+                'Your account has been created. Please log in with the credentials you just created.',
+              ),
+              actions: [
+                FilledButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: const Text('Continue to sign in'),
+                ),
+              ],
+            ),
+          );
         }
         return;
       }
@@ -579,10 +593,6 @@ class _AuthScreenState extends State<AuthScreen> {
                 ),
               ),
             ),
-            if (_message != null) ...[
-              const SizedBox(height: 12),
-              _InlineMessage(message: _message!),
-            ],
             if (_error != null) ...[
               const SizedBox(height: 12),
               _InlineMessage(message: _error!, isError: true),
@@ -614,7 +624,6 @@ class _AuthScreenState extends State<AuthScreen> {
                   : () => setState(() {
                       _isRegistering = !_isRegistering;
                       _error = null;
-                      _message = null;
                     }),
               child: Text(
                 _isRegistering

@@ -85,11 +85,15 @@ void main() {
 
     expect(requestedPaths, ['/api/auth/register']);
     expect(authenticated, isFalse);
-    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Account created'), findsOneWidget);
     expect(
-      find.text('Account created successfully. Please sign in.'),
+      find.text(
+        'Your account has been created. Please log in with the credentials you just created.',
+      ),
       findsOneWidget,
     );
+    await tester.tap(find.text('Continue to sign in'));
+    await tester.pumpAndSettle();
 
     final emailField = find.byType(TextFormField).first;
     await tester.ensureVisible(emailField);
