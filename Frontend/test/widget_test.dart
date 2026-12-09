@@ -5,8 +5,12 @@
 // gestures. You can also use WidgetTester to find child widgets in the widget
 // tree, read text, and verify that the values of widget properties are correct.
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:online_testing_app/main.dart';
 
@@ -21,6 +25,84 @@ void main() {
     expect(find.text('Welcome back'), findsOneWidget);
     expect(find.text('Email address'), findsOneWidget);
     expect(find.text('Sign in'), findsOneWidget);
+  });
+
+  testWidgets('asks the user to sign in after creating an account', (
+    WidgetTester tester,
+  ) async {
+    final requestedPaths = <String>[];
+    var authenticated = false;
+    final api = Api(
+      client: MockClient((request) async {
+        requestedPaths.add(request.url.path);
+        final isRegister = request.url.path == '/api/auth/register';
+        return http.Response(
+          jsonEncode({
+            'success': true,
+            'message': isRegister
+                ? 'Registration successful'
+                : 'Login successful',
+            'data': {
+              'token': 'test-token',
+              'user': {'name': 'Test User'},
+            },
+          }),
+          isRegister ? 201 : 200,
+          headers: {'content-type': 'application/json'},
+        );
+      }),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AuthScreen(
+          api: api,
+          onAuthenticated: (token, user) async {
+            authenticated = true;
+          },
+        ),
+      ),
+    );
+
+    final registerToggle = find.text('New here? Create an account');
+    await tester.ensureVisible(registerToggle);
+    await tester.tap(registerToggle);
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextFormField);
+    for (final entry in [
+      (0, 'Test User'),
+      (1, 'student-123'),
+      (2, 'test@example.com'),
+      (3, 'password123'),
+    ]) {
+      final field = fields.at(entry.$1);
+      await tester.ensureVisible(field);
+      await tester.enterText(field, entry.$2);
+    }
+    await tester.ensureVisible(find.text('Create account'));
+    await tester.tap(find.text('Create account'));
+    await tester.pumpAndSettle();
+
+    expect(requestedPaths, ['/api/auth/register']);
+    expect(authenticated, isFalse);
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(
+      find.text('Account created successfully. Please sign in.'),
+      findsOneWidget,
+    );
+
+    final emailField = find.byType(TextFormField).first;
+    await tester.ensureVisible(emailField);
+    await tester.enterText(emailField, 'test@example.com');
+    final passwordField = find.byType(TextFormField).last;
+    await tester.ensureVisible(passwordField);
+    await tester.enterText(passwordField, 'password123');
+    await tester.ensureVisible(find.text('Sign in'));
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+
+    expect(requestedPaths, ['/api/auth/register', '/api/auth/login']);
+    expect(authenticated, isTrue);
   });
 
   testWidgets('requires acknowledgement before starting a test', (

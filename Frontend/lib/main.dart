@@ -397,6 +397,7 @@ class _AuthScreenState extends State<AuthScreen> {
   bool _isLoading = false;
   bool _obscurePassword = true;
   String? _error;
+  String? _message;
 
   @override
   void dispose() {
@@ -412,23 +413,35 @@ class _AuthScreenState extends State<AuthScreen> {
     setState(() {
       _isLoading = true;
       _error = null;
+      _message = null;
     });
+    final isRegistering = _isRegistering;
     try {
       final payload = <String, dynamic>{
         'email': _emailController.text.trim(),
         'password': _passwordController.text,
       };
-      if (_isRegistering) {
+      if (isRegistering) {
         payload
           ..['name'] = _nameController.text.trim()
           ..['studentId'] = _studentIdController.text.trim();
       }
       final response = _map(
         await widget.api.post(
-          _isRegistering ? '/api/auth/register' : '/api/auth/login',
+          isRegistering ? '/api/auth/register' : '/api/auth/login',
           body: payload,
         ),
       );
+      if (isRegistering) {
+        if (mounted) {
+          setState(() {
+            _isRegistering = false;
+            _passwordController.clear();
+            _message = 'Account created successfully. Please sign in.';
+          });
+        }
+        return;
+      }
       await widget.onAuthenticated(
         response['token'].toString(),
         _map(response['user']),
@@ -566,6 +579,10 @@ class _AuthScreenState extends State<AuthScreen> {
                 ),
               ),
             ),
+            if (_message != null) ...[
+              const SizedBox(height: 12),
+              _InlineMessage(message: _message!),
+            ],
             if (_error != null) ...[
               const SizedBox(height: 12),
               _InlineMessage(message: _error!, isError: true),
@@ -597,6 +614,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   : () => setState(() {
                       _isRegistering = !_isRegistering;
                       _error = null;
+                      _message = null;
                     }),
               child: Text(
                 _isRegistering
