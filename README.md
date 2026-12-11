@@ -1,154 +1,256 @@
-# Online Testing Application
+# StudySpace — Online Testing App
 
-A full-stack mobile examination and self-practice platform built with **Flutter**, **Node.js**, **Express**, and **MongoDB**. Designed for students to take scheduled online tests, track performance analytics, browse study materials, and generate custom MCQ practice tests in a distraction-free mobile environment.
+StudySpace is a full-stack online-testing and self-practice application for students. It provides scheduled MCQ assessments, a timed exam experience, automatic scoring, detailed result analysis, study material, and custom practice tests.
 
----
+The repository contains a Flutter client in `Frontend/` and a Node.js/Express API in `Backend/` backed by MongoDB.
 
-## Application Screens & User Features
+## Highlights
 
-1. **Home (Student Dashboard)**
-   * Personalized student welcome header with notification and profile access.
-   * Real-time performance summary: total tests available, attempted, completed, and overall average score.
-   * Quick access cards for upcoming tests, active exams, past results, and the practice test generator.
+- Email/password registration and sign-in with seven-day JWT sessions.
+- Google sign-in with server-side ID-token signature and audience validation.
+- Student dashboard with available, attempted, completed, and average-score metrics.
+- Test catalogue with text search, subject/status filters, and date/duration sorting.
+- Timed four-option MCQ exams with resume support, answer autosave, question status, review marks, and automatic submission.
+- Marking with configurable negative marks, score/percentage/accuracy calculation, and weak-topic detection.
+- Per-question answer review with correct answers and explanations.
+- Attempt history with subject and score sorting.
+- Study-material search and a 10–15 question custom practice-test generator.
+- Profile updates, notification preferences, password changes, and logout.
 
-2. **Available Tests**
-   * Browse all scheduled examinations categorized by **Upcoming**, **Active**, and **Completed**.
-   * Search by test name or subject, filter by status, and sort by date or duration.
-   * Contextual actions to **View Instructions**, **Start Test**, or **View Result**.
+## Nine application areas
 
-3. **Test Instructions**
-   * Displays test duration, total questions, total marks, marking scheme, and negative marking rules.
-   * Requires confirmation before unlocking the **Start Test** action.
+| # | Area | Flutter source |
+| --- | --- | --- |
+| 1 | Student dashboard | `Frontend/lib/home_dashboard_page.dart` |
+| 2 | Available tests | `Frontend/lib/available_tests_page.dart` |
+| 3 | Test instructions | `Frontend/lib/test_instructions_page.dart` |
+| 4 | Online MCQ exam | `Frontend/lib/online_test_page.dart` |
+| 5 | Submit confirmation | `Frontend/lib/submit_confirmation_page.dart` |
+| 6 | Results and answer analysis | `Frontend/lib/results_analysis_page.dart` |
+| 7 | Results history | `Frontend/lib/test_history_page.dart` |
+| 8 | Profile and settings | `Frontend/lib/profile_settings_page.dart` |
+| 9 | Study material and practice setup | `Frontend/lib/study_practice_page.dart` |
 
-4. **Online Test Interface (MCQ Examination)**
-   * Live countdown timer with automatic submission when time expires.
-   * Single-choice 4-option MCQ interface with **Previous**, **Save & Next**, **Mark for Review**, and **Clear Response** controls.
-   * Interactive **Question Navigation Panel** color-coded for *Answered*, *Unanswered*, *Marked for Review*, and *Not Visited* questions.
+`Frontend/lib/main.dart` owns app bootstrapping, authentication, API access, session persistence, and navigation. The nine files are connected to it with Dart `part` directives.
 
-5. **Submit Test Confirmation**
-   * Pre-submission summary showing total, answered, unanswered, and review-marked questions before final lock.
-
-6. **Results & Performance Analysis**
-   * Detailed score card with marks obtained, percentage, accuracy, and visual performance breakdown.
-   * Question-by-question review highlighting selected options, correct answers, and explanations.
-   * Option to retake eligible tests or return to the dashboard.
-
-7. **My Results & Test History**
-   * Complete log of past attempts with score, percentage, and attempt date.
-   * Distinct tags differentiating **Self-Practice Tests** from scheduled exams, plus subject and score filters.
-
-8. **Student Profile & Settings**
-   * View student details (Name, Email, Student ID), edit profile info, change password, manage notifications, and log out.
-
-9. **Study Material & Custom MCQ Generator**
-   * Searchable study summaries organized by subject, chapter, and topic.
-   * Generate custom 10–15 MCQ self-practice tests with optional time limits that launch directly into the live exam interface and highlight weak topics for revision upon completion.
-
----
-
-## Tech Stack
-
-* **Mobile App (Frontend):** Flutter (Dart), `dio`, `shared_preferences`
-* **Server (Backend):** Node.js, Express.js
-* **Database:** MongoDB & Mongoose ODM
-* **Authentication:** JWT (JSON Web Tokens) & `bcryptjs`
-
----
-
-## Project Structure
+## Architecture
 
 ```text
-├── Backend/
-│   ├── middleware/
-│   │   └── auth.js             # JWT authentication guard
-│   ├── models/
-│   │   ├── User.js             # Student profile & credentials
-│   │   ├── Test.js             # Exams, study notes & embedded MCQs
-│   │   └── Attempt.js          # Live exam state, answers & result metrics
-│   ├── routes/
-│   │   ├── auth.js             # Login, registration & profile settings
-│   │   ├── tests.js            # Dashboard, test catalog & MCQ generator
-│   │   └── attempts.js         # Exam session, auto-save, submit & analytics
-│   ├── .env                    # Local environment variables (gitignored)
-│   ├── package.json
-│   ├── seed.js                 # Sample exams & MCQ data seeder
-│   └── server.js               # Express server entry point
-└── Frontend/
-    ├── lib/
-    │   ├── services/           # API client & endpoint service wrappers
-    │   ├── screens/            # All 9 Flutter application screens
-    │   └── main.dart           # App entry point & navigation
-    └── pubspec.yaml
+Flutter app (Android, iOS, Web)
+  ├─ http + JWT bearer token
+  └─ shared_preferences session storage
+             │
+             ▼
+Express API
+  ├─ /api/auth       registration, login, Google, profile
+  ├─ /api/tests      dashboard, tests, material, practice generator
+  └─ /api/attempts   exam sessions, autosave, grading, results
+             │
+             ▼
+MongoDB via Mongoose
+  ├─ User
+  ├─ Test (questions and study material)
+  └─ Attempt (answers and scores)
 ```
 
----
+## Technology
 
-## Getting Started (Full-Stack Setup)
+| Layer | Technology |
+| --- | --- |
+| Client | Flutter / Dart, Material 3 |
+| Client packages | `http`, `shared_preferences`, `google_sign_in` |
+| Server | Node.js, Express 5 |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT, bcryptjs, Google OAuth ID tokens |
+| Testing | Flutter test, Node built-in test runner |
 
-### Prerequisites
-* [Node.js](https://nodejs.org/) (v18+)
-* [MongoDB](https://www.mongodb.com/) (Local MongoDB Community Server or MongoDB Atlas)
-* [Flutter SDK](https://docs.flutter.dev/get-started/install) (with Android Studio / VS Code & Android Emulator or physical device)
+## Repository layout
 
----
+```text
+Online_Testing_App/
+├── Backend/
+│   ├── middleware/auth.js       JWT authentication middleware
+│   ├── models/                  User, Test, Attempt schemas
+│   ├── routes/                  Auth, tests, and attempts endpoints
+│   ├── test/                    API route tests
+│   ├── seed.js                  Sample test/material data
+│   └── server.js                API entry point
+├── Frontend/
+│   ├── lib/                     Flutter app and nine screen implementations
+│   ├── test/                    Widget tests
+│   ├── android/, ios/, web/     Flutter platform projects
+│   └── pubspec.yaml             Flutter packages and app metadata
+└── README.md
+```
 
-### Step 1: Start the Backend & Seed Sample Exams
+## Prerequisites
 
-1. Open a terminal in the `Backend` folder and install dependencies:
-   ```bash
-   cd Backend
-   npm install
-   ```
+- Node.js 18 or later
+- MongoDB (local Community Server or MongoDB Atlas)
+- Flutter SDK compatible with Dart `^3.12.2`
+- An Android emulator/device, Chrome, or an iOS simulator (macOS only)
 
-2. Create a `.env` file inside `Backend/` (excluded from Git):
-   ```env
-   PORT=5000
-   MONGO_URI=your_mongodb_connection_string
-   JWT_SECRET=your_random_secret_key
-   ```
+## Run locally
 
-3. Populate the database with sample tests and start the server:
-   ```bash
-   npm run seed
-   npm run dev
-   ```
-   The server runs at `http://0.0.0.0:5000`.
+### 1. Configure and start the API
 
----
+Install the server dependencies:
 
-### Step 2: Run the Flutter Mobile App
+```powershell
+cd Backend
+npm install
+```
 
-1. Open a second terminal in the `Frontend` folder and install Flutter packages:
-   ```bash
-   cd Frontend
-   flutter pub get
-   ```
+Create `Backend/.env`. Do not commit this file.
 
-2. **Configure Local Device Connection:**
-   * **Android Emulator:** Connects automatically to `http://10.0.2.2:5000/api`.
-   * **Physical Android Phone (via USB Debugging):** Forward port `5000` so the phone can reach your local server:
-     ```bash
-     adb reverse tcp:5000 tcp:5000
-     ```
+```env
+PORT=5000
+MONGO_URI=mongodb://127.0.0.1:27017/studyspace
+JWT_SECRET=replace-with-a-long-random-secret
+GOOGLE_CLIENT_ID=your-web-client-id.apps.googleusercontent.com
+```
 
-3. Launch the app on your emulator or connected phone:
-   ```bash
-   flutter run
-   ```
+`GOOGLE_CLIENT_ID` is required only when Google sign-in is enabled. Start MongoDB, then optionally load sample tests and run the API:
 
-4. **Using the App:**
-   * Tap **Register** to create a student account (e.g., Name, Email, Password, and Student ID).
-   * Explore active tests on the **Home Dashboard** or **Tests** tab, read the instructions, and take a timed MCQ exam.
-   * Visit the **Study Material** tab to browse topics and generate a custom 10–15 question self-practice test.
+```powershell
+npm run seed
+npm run dev
+```
 
----
+The server listens on `http://0.0.0.0:5000`. A request to `/` returns an API health response.
 
-## API Overview
+### 2. Run the Flutter app
 
-All backend responses follow a consistent JSON structure: `{ "success": true, "message": "...", "data": ... }`.
+In a second terminal:
 
-| Module | Base Path | Key Capabilities |
-| :--- | :--- | :--- |
-| **Auth & Profile** | `/api/auth` | Registration, JWT login, profile updates, password changes |
-| **Tests & Practice** | `/api/tests` | Dashboard stats, test search/filters, instructions, custom MCQ generation |
-| **Exam & Results** | `/api/attempts` | Start/resume exam, auto-save answers, auto-grade submission, result analysis & history |
+```powershell
+cd Frontend
+flutter pub get
+```
+
+The app defaults to the deployed API at `https://online-testing-app.onrender.com`. For local development, override `API_BASE_URL` with an address reachable from the selected target.
+
+```powershell
+# Chrome
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:5000
+
+# Android emulator
+flutter run -d android --dart-define=API_BASE_URL=http://10.0.2.2:5000
+
+# Physical device: use your development machine's LAN IP
+flutter run -d android --dart-define=API_BASE_URL=http://192.168.x.x:5000
+```
+
+For a physical Android device, the alternative is port forwarding:
+
+```powershell
+adb reverse tcp:5000 tcp:5000
+```
+
+Then use `http://localhost:5000` as the API base URL. Android permits local HTTP in debug builds; production deployments should use HTTPS.
+
+## Google sign-in configuration
+
+Google sign-in is optional. To enable it:
+
+1. Create a Google Cloud OAuth web client. Add the web app origins, including `http://localhost:7357` when using the command below.
+2. Set that client ID as `GOOGLE_CLIENT_ID` in `Backend/.env`. The server verifies token signatures against Google's published signing keys and checks audience, issuer, expiry, and verified email.
+3. Create Android and iOS OAuth clients for the relevant app identifiers and signing certificates.
+4. Supply client IDs to Flutter at build/run time:
+
+```powershell
+flutter run -d chrome --web-hostname localhost --web-port 7357 --dart-define=API_BASE_URL=http://localhost:5000 --dart-define=GOOGLE_WEB_CLIENT_ID=your-web-client-id.apps.googleusercontent.com
+
+flutter run -d android --dart-define=API_BASE_URL=http://10.0.2.2:5000 --dart-define=GOOGLE_WEB_CLIENT_ID=your-web-client-id.apps.googleusercontent.com
+
+flutter run -d ios --dart-define=API_BASE_URL=http://localhost:5000 --dart-define=GOOGLE_WEB_CLIENT_ID=your-web-client-id.apps.googleusercontent.com --dart-define=GOOGLE_IOS_CLIENT_ID=your-ios-client-id.apps.googleusercontent.com
+```
+
+New Google users receive an automatically generated student ID. An existing email/password account is linked when it has the same verified Google email.
+
+## API reference
+
+All API responses use this envelope:
+
+```json
+{
+  "success": true,
+  "message": "Success",
+  "data": {}
+}
+```
+
+Except for registration and sign-in endpoints, requests require:
+
+```http
+Authorization: Bearer <jwt>
+```
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/auth/register` | Create an email/password student account |
+| `POST` | `/api/auth/login` | Sign in with email and password |
+| `POST` | `/api/auth/google` | Verify a Google ID token and sign in |
+| `GET`, `PATCH` | `/api/auth/profile` | Get or update profile and notification preference |
+| `PATCH` | `/api/auth/change-password` | Change a password-account password |
+| `GET` | `/api/tests/dashboard` | Dashboard user, metrics, and active/upcoming cards |
+| `GET` | `/api/tests` | Test catalogue; supports `search`, `subject`, `status`, `sort` |
+| `GET` | `/api/tests/study-materials` | Study materials; supports `search` |
+| `POST` | `/api/tests/practice/generate` | Generate a custom 10–15 question practice test |
+| `GET` | `/api/tests/:id/instructions` | Test instructions and marking details |
+| `POST` | `/api/attempts/start/:testId` | Start or resume an attempt |
+| `PATCH` | `/api/attempts/:attemptId/answer` | Autosave one response/status |
+| `POST` | `/api/attempts/:attemptId/submit` | Submit and score an attempt |
+| `GET` | `/api/attempts/:attemptId/result` | Result metrics and answer-by-answer review |
+| `GET` | `/api/attempts/history/all` | Completed attempt history; supports `subject`, `sort` |
+
+## Exam and grading behaviour
+
+When a student starts a test, the API either resumes an unexpired in-progress attempt or creates a new one. The client receives safe question data only—correct answers and explanations are withheld until after submission.
+
+Each answer is saved through the attempt endpoint. On submission, the server calculates:
+
+```text
+raw score  = (correct answers × marks per question)
+             − (incorrect answers × negative marks)
+final score = max(0, raw score)
+percentage  = final score / total marks × 100
+accuracy    = correct answers / answered questions × 100
+```
+
+Unanswered and incorrect question topics are saved as weak topics and shown in the result flow.
+
+## Data models
+
+- **User** — name, email, password hash (optional for Google accounts), student ID, Google ID, avatar URL, and notification preference.
+- **Test** — metadata, schedule/status, marks, study summary, and four-option questions with answer keys and explanations.
+- **Attempt** — student/test references, timing, answer status, completion state, score metrics, and weak topics.
+
+## Quality checks
+
+Run server tests:
+
+```powershell
+cd Backend
+npm test
+```
+
+Run Flutter analysis and widget tests:
+
+```powershell
+cd Frontend
+flutter analyze
+flutter test
+```
+
+## Security notes
+
+- Never commit `.env`, JWT secrets, database connection strings, or OAuth client secrets.
+- Passwords are hashed with `bcryptjs`; the API never returns a password hash.
+- JWTs expire after seven days.
+- Google login validates the ID token server-side before creating or linking a user.
+- Configure CORS to trusted production origins before deploying; the current server configuration accepts all origins for development convenience.
+
+## License
+
+No license has been specified for this repository.
